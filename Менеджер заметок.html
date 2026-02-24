@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Менеджер заметок</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f8;
+            display: flex;
+            justify-content: center;
+            margin-top: 50px;
+        }
+
+        .container {
+            width: 400px;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        input {
+            width: 100%;
+            padding: 8px;
+            margin-bottom: 5px;
+            box-sizing: border-box;
+        }
+
+        .error {
+            color: red;
+            font-size: 14px;
+            min-height: 18px;
+            margin-bottom: 10px;
+        }
+
+        button {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .add-btn {
+            background-color: #28a745;
+            color: white;
+            width: 100%;
+            margin-bottom: 15px;
+        }
+
+        .delete-btn {
+            background-color: #dc3545;
+            color: white;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px;
+            border-bottom: 1px solid #ddd;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Менеджер заметок</h1>
+
+    <input type="text" id="noteInput" placeholder="Введите заметку">
+    <div class="error" id="error"></div>
+    <button class="add-btn" id="addBtn">Добавить</button>
+
+    <ul id="notesList"></ul>
+</div>
+
+<script>
+    let notes = [];
+    let currentId = 1;
+
+    const input = document.getElementById("noteInput");
+    const addBtn = document.getElementById("addBtn");
+    const notesList = document.getElementById("notesList");
+    const errorBlock = document.getElementById("error");
+
+    addBtn.addEventListener("click", addNote);
+
+    function addNote() {
+        const text = input.value.trim();
+
+        // Валидация
+        if (text === "") {
+            errorBlock.textContent = "Поле не может быть пустым";
+            return;
+        }
+
+        if (text.length < 3) {
+            errorBlock.textContent = "Минимальная длина — 3 символа";
+            return;
+        }
+
+        errorBlock.textContent = "";
+
+        const newNote = {
+            id: currentId++,
+            text: text
+        };
+
+        notes.push(newNote);
+
+        input.value = "";
+
+        renderNotes();
+    }
+
+    function renderNotes() {
+        notesList.innerHTML = "";
+
+        notes.forEach(note => {
+            const li = document.createElement("li");
+
+            const span = document.createElement("span");
+            span.textContent = note.text;
+
+            const deleteBtn = document.createElement("button");
+            deleteBtn.textContent = "Удалить";
+            deleteBtn.classList.add("delete-btn");
+
+            deleteBtn.addEventListener("click", () => {
+                deleteNote(note.id);
+            });
+
+            li.appendChild(span);
+            li.appendChild(deleteBtn);
+
+            notesList.appendChild(li);
+        });
+    }
+
+    function deleteNote(id) {
+        notes = notes.filter(note => note.id !== id);
+        renderNotes();
+    }
+</script>
+
+</body>
+</html>
